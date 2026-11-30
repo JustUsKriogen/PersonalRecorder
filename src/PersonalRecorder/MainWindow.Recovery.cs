@@ -7,8 +7,9 @@ namespace PersonalRecorder;
 public partial class MainWindow
 {
     private string lastErrorDetails = "";
+    private readonly bool diagnosticsEnabled = Environment.GetCommandLineArgs().Contains("--diagnostics");
 
-    internal static string BuildErrorDetails(string error, string? finalizedPath, string? attemptedPath)
+    internal static string BuildErrorDetails(string error, string? finalizedPath, string? attemptedPath, bool diagnosticsEnabled = false)
     {
         if (string.IsNullOrWhiteSpace(attemptedPath) && string.IsNullOrWhiteSpace(finalizedPath))
             return $"{error}\n\nRecording did not start. No recording file was created.";
@@ -16,7 +17,7 @@ public partial class MainWindow
             ? $"The recording engine finalized the captured portion at:\n{finalizedPath}\nPlayback has not been verified. Footage after the failure was not recorded."
             : $"The engine did not confirm a finalized video. Any partial file remains at:\n{attemptedPath ?? "(no file created)"}\nIt may be incomplete; the app has not deleted or overwritten it.";
         var recovery = IsEncoderFailure(error) ? "\n\nRetry uses software encoding at 30 FPS, keeps the display resolution, and writes a NEW file. It cannot recover missed footage. Software encoding uses more CPU." : "";
-        var diagnostics = string.IsNullOrWhiteSpace(attemptedPath) ? "" : $"\n\nDiagnostics (if writable):\n{attemptedPath}.diagnostics.txt\n{attemptedPath}.log";
+        var diagnostics = !diagnosticsEnabled || string.IsNullOrWhiteSpace(attemptedPath) ? "" : $"\n\nDiagnostics (if writable):\n{attemptedPath}.diagnostics.txt\n{attemptedPath}.log";
         return $"{error}\n\n{fileStatus}{recovery}{diagnostics}";
     }
     private static bool IsEncoderFailure(string error) => error.Contains("video encoder", StringComparison.OrdinalIgnoreCase)
@@ -43,7 +44,7 @@ public partial class MainWindow
 
     private void AppendDiagnostic(string message)
     {
-        if (outputPath is null) return;
+        if (!diagnosticsEnabled || outputPath is null) return;
         try { File.AppendAllText(outputPath + ".diagnostics.txt", message); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

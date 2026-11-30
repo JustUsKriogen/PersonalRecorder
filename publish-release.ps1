@@ -1,16 +1,18 @@
 param(
-    [string]$Version = '0.1.0',
-    [string]$RuntimeVersion = '8.0.33'
+    [string]$Version = '0.1.1',
+    [string]$RuntimeVersion = '8.0.33',
+    [string]$OutputRoot = (Join-Path $PSScriptRoot 'artifacts')
 )
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    $releaseRoot = Join-Path $PSScriptRoot "artifacts/package-v$Version"
+    $releaseRoot = Join-Path ([IO.Path]::GetFullPath($OutputRoot)) "package-v$Version"
     if (Test-Path $releaseRoot) { throw "Output already exists: $releaseRoot. Use a fresh output version." }
     $publishPath = Join-Path $releaseRoot 'PersonalRecorder'
-    dotnet publish src/PersonalRecorder/PersonalRecorder.csproj -c Release -p:Platform=x64 "-p:Version=$Version" "-p:RuntimeFrameworkVersion=$RuntimeVersion" --self-contained true -o $publishPath
+    $buildPath = Join-Path $releaseRoot 'build'
+    dotnet publish src/PersonalRecorder/PersonalRecorder.csproj -c Release -p:Platform=x64 "-p:Version=$Version" "-p:RuntimeFrameworkVersion=$RuntimeVersion" --artifacts-path $buildPath --self-contained true -o $publishPath
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
-    $assets = Get-Content src/PersonalRecorder/obj/project.assets.json -Raw | ConvertFrom-Json
+    $assets = Get-Content (Join-Path $buildPath 'obj/PersonalRecorder/project.assets.json') -Raw | ConvertFrom-Json
     $packageFolders = $assets.packageFolders.PSObject.Properties.Name
     $licensesPath = Join-Path $publishPath 'licenses'
     New-Item -ItemType Directory -Path $licensesPath | Out-Null

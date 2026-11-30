@@ -280,7 +280,7 @@ public partial class MainWindow : Window
             options.MouseOptions = new MouseOptions { IsMousePointerEnabled = settings.Cursor };
             options.LogOptions = new LogOptions
             {
-                IsLogEnabled = true,
+                IsLogEnabled = diagnosticsEnabled,
                 LogFilePath = outputPath + ".log",
                 LogSeverityLevel = smokeTest ? LogLevel.Debug : LogLevel.Error
             };
@@ -353,7 +353,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            lastErrorDetails = BuildErrorDetails(error, savedPath, outputPath);
+            lastErrorDetails = BuildErrorDetails(error, savedPath, outputPath, diagnosticsEnabled);
             DetailText.Text = hasFinalizedFile ? $"Captured portion finalized: {savedPath}" : "Open Error details for the cause and file location.";
             AppendDiagnostic($"Failed {DateTimeOffset.Now:O}; captured time {elapsed.Elapsed}.\n{lastErrorDetails}\n");
             RecoveryPanel.Visibility = Visibility.Visible;

@@ -212,6 +212,16 @@ public partial class MainWindow
         }
         Closed += (_, _) =>
         {
+            var diagnosticFiles = Directory.GetFiles(results, "*.log")
+                .Concat(Directory.GetFiles(results, "*.diagnostics.txt")).ToArray();
+            File.WriteAllText(Path.Combine(results, "diagnostics-test.txt"),
+                diagnosticsEnabled
+                    ? diagnosticFiles.Any(p => p.EndsWith(".diagnostics.txt"))
+                        ? "PASS: explicitly enabled diagnostics were written."
+                        : "FAIL: explicitly enabled diagnostics were missing."
+                    : diagnosticFiles.Length == 0 && !lastErrorDetails.Contains("Diagnostics (if writable)")
+                        ? "PASS: default recording and recovery created no debug files or misleading diagnostic links."
+                        : "FAIL: default recording created debug files or diagnostic links.");
             File.WriteAllText(Path.Combine(results, "tray-exit-test.txt"),
                 state == CaptureState.Idle && trayIcon is null && cornerWindow is null && outputPath is not null && new FileInfo(outputPath).Length > 0
                 ? "PASS: tray Exit finalized the active recording and disposed the tray icon."

@@ -32,7 +32,7 @@ Licensed under the **MIT License**: free to use, modify, and redistribute, inclu
 
 ## Download and run
 
-Download **PersonalRecorder-v0.1.0-win-x64.zip** from the [latest release](https://github.com/JustUsKriogen/PersonalRecorder/releases/latest). Extract the entire ZIP to a folder, then open **PersonalRecorder.exe**. Keep the accompanying files together; do not run the app from inside the ZIP.
+Download **PersonalRecorder-v0.1.1-win-x64.zip** from the [latest release](https://github.com/JustUsKriogen/PersonalRecorder/releases/latest). Extract the entire ZIP to a folder, then open **PersonalRecorder.exe**. Keep the accompanying files together; do not run the app from inside the ZIP.
 
 The download includes the .NET runtime, so you do **not** need Visual Studio, the .NET SDK, or a separate .NET installation. If Windows reports a missing Visual C++ runtime, install the [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Windows N editions also need the Media Feature Pack.
 
@@ -101,7 +101,7 @@ Recordings stay in the folder you choose. Filenames include the application's pr
 MyGame_2026-11-10_19-30-00_a1b2c3.mp4
 ```
 
-Preferences are stored in `%LOCALAPPDATA%\PersonalRecorder\settings.json`. Each recording can have adjacent `.mp4.log` and `.mp4.diagnostics.txt` files containing capture configuration, errors, and local paths. Review these before sharing a bug report.
+Preferences are stored in `%LOCALAPPDATA%\PersonalRecorder\settings.json`. Normal runs save no debug logs or diagnostic sidecar files, including when a recording fails; error details remain available in the app. For troubleshooting only, launch `PersonalRecorder.exe --diagnostics` to enable adjacent `.mp4.log` and `.mp4.diagnostics.txt` files containing capture configuration, errors, and local paths. Review these before sharing a bug report.
 
 The application does not upload recordings or require a network service. **System audio captures all applications on the default playback device**, not only the selected window. Microphone capture is off by default.
 
